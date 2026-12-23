@@ -21,7 +21,8 @@ class Post extends Model
         return [
             'slug' => $this->slug, 'category' => $this->category, 'title' => $this->title,
             'excerpt' => $this->excerpt, 'date' => $this->published_at?->format('M Y'),
-            'sample' => $this->is_sample,
+            'day' => $this->published_at?->format('j'), 'mon' => $this->published_at?->format('M'), 'full' => $this->published_at?->format('j M Y'),
+            'sample' => $this->is_sample, 'cover' => $this->cover ? asset($this->cover) : null,
             'read' => max(1, (int) ceil(str_word_count(strip_tags((string) $this->body)) / 200)), // minutes at ~200 words a minute
         ];
     }

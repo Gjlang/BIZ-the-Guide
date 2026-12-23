@@ -13,7 +13,7 @@ class EventController extends Controller
         return Inertia::render('Events', [
             'events' => Event::where('starts_at', '>=', now())->orderBy('starts_at')->get()->map(fn ($e) => [
                 'id' => $e->id, 'title' => $e->title, 'summary' => $e->summary, 'venue' => $e->venue,
-                'date' => $e->starts_at->format('D j M Y, H:i'), 'day' => $e->starts_at->format('j'), 'month' => $e->starts_at->format('M'), 'sample' => $e->is_sample, 'registered' => in_array($e->id, $mine),
+                'date' => $e->starts_at->format('D j M Y, H:i T'), 'day' => $e->starts_at->format('j'), 'month' => $e->starts_at->format('M'), 'sample' => $e->is_sample, 'registered' => in_array($e->id, $mine),
             ]),
             'partners' => Partner::orderBy('name')->get()->map(fn ($p) => [
                 'id' => $p->id, 'name' => $p->name, 'description' => $p->description, 'website' => $p->website, 'sample' => $p->is_sample,

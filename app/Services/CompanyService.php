@@ -27,13 +27,15 @@ class CompanyService
         return $company;
     }
 
-    public function directory(?string $q, ?string $industry)
+    public function directory(?string $q, ?string $industry, ?string $country = null, bool $verified = false, ?string $sort = null)
     {
         $like = "%{$q}%";
         return Company::query()->whereNotNull('about')
             ->when($q, fn ($x) => $x->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('tagline', 'like', $like)->orWhere('about', 'like', $like)))
             ->when($industry, fn ($x) => $x->where('industry', $industry))
-            ->orderBy('name');
+            ->when($country, fn ($x) => $x->where('country', $country))
+            ->when($verified, fn ($x) => $x->where('is_verified', true))
+            ->when($sort === 'newest', fn ($x) => $x->latest(), fn ($x) => $x->orderBy('name'));
     }
 
     private function uniqueSlug(string $name): string

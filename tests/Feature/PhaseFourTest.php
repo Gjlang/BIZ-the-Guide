@@ -18,6 +18,14 @@ class PhaseFourTest extends TestCase
         return Grant::create(['title' => $slug, 'slug' => $slug, 'industry' => 'Tech', 'deadline' => today()->addDays($days)]);
     }
 
+    public function test_post_card_gives_the_cover_photo_url_or_null(): void
+    {
+        $with = Post::create(['title' => 'A', 'slug' => 'a', 'body' => 'b', 'cover' => 'uploads/covers/x.jpg']);
+        $without = Post::create(['title' => 'B', 'slug' => 'b', 'body' => 'b']);
+        $this->assertSame(asset('uploads/covers/x.jpg'), $with->card()['cover']);
+        $this->assertNull($without->card()['cover']);
+    }
+
     public function test_news_shows_only_published_posts_with_category_filter(): void
     {
         $u = User::factory()->create();

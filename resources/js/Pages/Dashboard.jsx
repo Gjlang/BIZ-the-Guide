@@ -1,52 +1,61 @@
-import {useState} from 'react';import {Head,Link,router,usePage} from '@inertiajs/react';import {motion} from 'motion/react';
-import Pill from '../components/Pill';import PageTitle from '../components/PageTitle';import Tick from '../components/Tick';
-import {CompactNewsCard,CompanyCard,FeaturedNewsCard,GrantCard} from '../components/cards';import {stagger,up} from '../components/motionBits';
-const Col=({title,href,children,right})=>(<motion.section variants={stagger(.1,.4)} initial="hidden" animate="show" className="space-y-4" aria-label={title}>
-  <div className="flex min-h-11 justify-between items-center gap-3 border-b border-blk/10 pb-2"><h2 className="font-serif text-2xl">{title}</h2>
-    {right||<Link href={href} className="label inline-flex min-h-11 items-center text-bur hover:text-blk">View all<span className="sr-only"> {title}</span></Link>}</div>{children}</motion.section>);
-const Empty=({children})=><p className="rounded-2xl border border-dashed border-blk/20 p-5 text-sm text-blk/60">{children}</p>;
-export default function Dashboard({company,news,companies,grants}){
+import {useState} from 'react';import {Head,Link,router,usePage} from '@inertiajs/react';
+import Tick from '../components/Tick';import {Button,Card,PageHeader,SectionHeader} from '../components/kit';
+import {CompanyCard,CompanyName,Deadline,NewsCard,NewsPrimary,NewsThumb} from '../components/cards';
+// Small panel for the "needs action" row: title, one link, then a short list or a one-line empty message
+const Panel=({title,href,link,empty,children})=>(<Card className="flex flex-col">
+  <div className="mb-3 flex items-baseline justify-between gap-3"><h3 className="text-17 font-semibold">{title}</h3>
+    <Link href={href} className="inline-flex min-h-11 items-center text-15 font-medium text-bur underline-offset-4 hover:underline">{link}</Link></div>
+  {empty?<p className="text-15 text-blk/70">{empty}</p>:children}</Card>);
+export default function Dashboard({company,requests,event,news,companies,grants}){
   const {auth}=usePage().props;const [sel,setSel]=useState([]);
-  const all=sel.length===companies.filter(c=>c.id!==auth.user.company_id).length&&sel.length>0;
+  const others=companies.filter(c=>c.id!==auth.user.company_id).map(c=>c.id);
   const first=auth.user.name?.split(' ')[0];
   const bulk=()=>router.post('/directory/bulk-shortlist',{ids:sel},{preserveScroll:true,onSuccess:()=>setSel([])});
-  return(<>
-    <Head title="Dashboard"/>
-    <div className="mb-10">
-      <motion.p variants={up} initial="hidden" animate="show" className="label text-bur mb-3">Member overview{company&&` · ${company}`}</motion.p>
-      <PageTitle>{first?`Welcome back, ${first}.`:'Welcome back.'}</PageTitle>
-      {auth.user.role==='admin'&&<p className="text-blk/70 mt-3 max-w-md text-sm">Sample items are labelled. Replace them with real content in the admin panel.</p>}
-    </div>
-    {!auth.user.has_profile&&<motion.div variants={up} initial="hidden" animate="show" className="mb-10 flex flex-col gap-5 rounded-2xl bg-bur p-6 text-ivory shadow-lg sm:flex-row sm:items-center sm:justify-between md:p-8">
-      <div><p className="label text-gold mb-2">One step left</p><h2 className="font-serif text-2xl md:text-3xl">Complete your company profile</h2>
-        <p className="text-ivory/80 text-sm mt-2 max-w-md">Your company appears in the directory once it has an About section.</p></div>
-      <Pill gold href="/my-company" className="shrink-0 self-start sm:self-auto">Complete profile</Pill></motion.div>}
-    {/* News: one featured story beside a list of compact ones (blog-grid layout) */}
-    <motion.section variants={stagger(.1,.3)} initial="hidden" animate="show" aria-labelledby="news-title" className="mb-14">
-      <div className="mb-6 flex items-end justify-between gap-4 border-b border-blk/10 pb-3">
-        <div><p className="label text-bur mb-1">From the community</p><h2 id="news-title" className="font-serif text-3xl md:text-4xl">Latest news</h2></div>
-        <Link href="/news" className="label inline-flex min-h-11 items-center text-bur hover:text-blk">View all<span className="sr-only"> news</span></Link></div>
-      {news.length===0?<Empty>No news yet.</Empty>:
-      <div className="grid gap-6 lg:grid-cols-5 lg:gap-8">
-        <motion.div variants={up} className={news.length>1?'lg:col-span-3':'lg:col-span-5'}><FeaturedNewsCard p={news[0]}/></motion.div>
-        {news.length>1&&<div className="flex flex-col gap-2 lg:col-span-2">
-          <p className="label px-3 pb-1 text-blk/50">More stories</p>
-          {news.slice(1).map(p=><motion.div key={p.slug} variants={up} className="border-b border-blk/10 pb-2 last:border-0"><CompactNewsCard p={p}/></motion.div>)}
-          <Link href="/news" className="group mt-auto inline-flex min-h-11 items-center gap-2 self-start px-3 text-sm font-medium text-bur">Browse all news<span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span></Link>
-        </div>}
-      </div>}
-    </motion.section>
-    <div className="grid gap-12 lg:grid-cols-3 lg:gap-8">
-      <div className="lg:col-span-2">
-      <Col title="New companies" right={companies.length>0&&<div className="flex items-center gap-1">
-        <Tick checked={all} onChange={v=>setSel(v?companies.filter(c=>c.id!==auth.user.company_id).map(c=>c.id):[])} label="Select all"/>
-        {sel.length>0&&<Pill dark onClick={bulk} className="text-sm">Shortlist {sel.length}</Pill>}</div>}>
-        <div className="grid gap-4 sm:grid-cols-2">{companies.map(c=><motion.div key={c.id} variants={up}><CompanyCard c={c} selected={sel.includes(c.id)} onSelect={v=>setSel(v?[...sel,c.id]:sel.filter(x=>x!==c.id))}/></motion.div>)}</div>
-        {companies.length===0&&<Empty>No other companies yet.</Empty>}
-        {companies.length>0&&<div className="flex flex-wrap gap-x-5"><Link href="/directory" className="label inline-flex min-h-11 items-center text-bur hover:text-blk">Browse the directory</Link>
-          <Link href="/shortlist" className="label inline-flex min-h-11 items-center text-bur hover:text-blk">My shortlist</Link></div>}</Col>
+  return(<><Head title="Dashboard"/>
+    <PageHeader title={first?`Welcome back, ${first}.`:'Welcome back.'} intro={company}/>
+    {!auth.user.has_profile&&<div className="mb-8 flex flex-col gap-3 rounded-xl border border-bur/20 bg-white px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <p className="text-15"><span className="font-semibold">Complete your company profile</span> so members can find you in the directory.</p>
+      <Button href="/my-company" arrow className="shrink-0 self-start sm:self-auto">Complete profile</Button></div>}
+
+    <section aria-labelledby="action-title" className="mb-12">
+      <h2 id="action-title" className="sr-only">Needs your attention</h2>
+      <div className="grid gap-4 md:grid-cols-3">
+        <Panel title="Connection requests" href="/networking" link="Open networking" empty={requests.length===0&&'No requests waiting.'}>
+          <ul className="divide-y divide-blk/10">{requests.map(r=><li key={r.id} className="flex items-center justify-between gap-3 py-2">
+            <span className="min-w-0 text-15 font-medium"><CompanyName c={r.company}/></span>
+            <Link href="/networking" className="inline-flex min-h-11 shrink-0 items-center text-15 text-bur underline underline-offset-4">Respond<span className="sr-only"> to {r.company.name}</span></Link></li>)}</ul>
+        </Panel>
+        <Panel title="Grants closing soon" href="/grants" link="All grants" empty={grants.length===0&&'No open grants right now.'}>
+          <ul className="divide-y divide-blk/10">{grants.map(g=><li key={g.id} className="py-2">
+            <Link href={`/grants/${g.slug}`} className="text-15 font-medium hover:text-bur hover:underline">{g.title}</Link><Deadline g={g}/></li>)}</ul>
+        </Panel>
+        <Panel title="Next event" href="/events" link="All events" empty={!event&&'No upcoming events.'}>
+          {event&&<><p className="text-17 font-medium">{event.title}</p>
+            <p className="mt-1 text-15 text-blk/75">{event.date}</p>{event.venue&&<p className="text-15 text-blk/75">{event.venue}</p>}
+            <p className={`mt-3 text-15 font-medium ${event.registered?'text-bur':'text-blk/70'}`}>{event.registered?'✓ You are registered':'Not registered yet'}</p></>}
+        </Panel>
       </div>
-      <Col title="Grant deadlines" href="/grants">{grants.map(g=><motion.div key={g.id} variants={up}><GrantCard g={g}/></motion.div>)}
-        {grants.length===0&&<Empty>No open grants right now.</Empty>}</Col>
-    </div></>);
+    </section>
+
+    <section aria-labelledby="news-title" className="mb-12">
+      <SectionHeader id="news-title" title="Latest news" href="/news" link="View all news"/>
+      {news.length===0?<p className="text-15 text-blk/70">No news yet.</p>:<>
+      {/* One large primary story beside up to two secondary stories */}
+      <div className="grid gap-4 lg:grid-cols-3 lg:grid-rows-2">
+        <div className={news.length>1?'lg:col-span-2 lg:row-span-2':'lg:col-span-3 lg:row-span-2'}><NewsPrimary p={news[0]}/></div>
+        {news.slice(1,3).map(p=><NewsCard key={p.slug} p={p}/>)}
+      </div>
+      {/* Then a row of date-thumbnail cards */}
+      {news.length>3&&<div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{news.slice(3).map(p=><NewsThumb key={p.slug} p={p}/>)}</div>}</>}
+    </section>
+
+    <section aria-labelledby="companies-title">
+      <SectionHeader id="companies-title" title="New companies" href="/directory" link="Browse directory">
+        {others.length>0&&<div className="flex items-center gap-2 sm:ml-auto">
+          <Tick checked={sel.length===others.length} mixed={sel.length>0} onChange={v=>setSel(v?others:[])} label="Select all"/>
+          {sel.length>0&&<Button variant="secondary" onClick={bulk}>Shortlist selected ({sel.length})</Button>}</div>}
+      </SectionHeader>
+      {companies.length===0?<p className="text-15 text-blk/70">No other companies yet.</p>:
+      <div className="grid gap-4 sm:grid-cols-2">{companies.map(c=><CompanyCard key={c.id} c={c} selected={sel.includes(c.id)} onSelect={v=>setSel(v?[...sel,c.id]:sel.filter(x=>x!==c.id))}/>)}</div>}
+    </section></>);
 }

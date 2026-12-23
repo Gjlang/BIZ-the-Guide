@@ -21,7 +21,7 @@ class Company extends Model
             'initial' => mb_strtoupper(mb_substr($this->name, 0, 1)),
             'logo' => $this->logo_url, 'industry' => $this->industry,
             'location' => collect([$this->city, $this->country])->filter()->implode(', '),
-            'tagline' => $this->tagline, 'tags' => $this->tags ?? [],
+            'tagline' => $this->tagline, 'summary' => \Illuminate\Support\Str::limit(strip_tags((string) $this->about), 160), 'tags' => $this->tags ?? [],
             'verified' => $this->is_verified, 'sample' => $this->is_sample,
             'shortlisted' => in_array($this->id, $shortlisted),
         ];

@@ -12,10 +12,11 @@ class DirectoryController extends Controller
     {
         $short = $request->user()->shortlist()->pluck('companies.id')->all();
         return Inertia::render('Directory/Index', [
-            'companies' => $companies->directory($request->q, $request->industry)->paginate(12)->withQueryString()
-                ->through(fn ($c) => $c->card($short)),
-            'filters' => $request->only('q', 'industry'),
-            'industries' => Company::whereNotNull('industry')->distinct()->orderBy('industry')->pluck('industry'),
+            'companies' => $companies->directory($request->q, $request->industry, $request->country, $request->boolean('verified'), $request->sort)
+                ->paginate(12)->withQueryString()->through(fn ($c) => $c->card($short)),
+            'filters' => $request->only('q', 'industry', 'country', 'verified', 'sort'),
+            'industries' => Company::whereNotNull('about')->whereNotNull('industry')->distinct()->orderBy('industry')->pluck('industry'),
+            'countries' => Company::whereNotNull('about')->whereNotNull('country')->distinct()->orderBy('country')->pluck('country'),
         ]);
     }
 

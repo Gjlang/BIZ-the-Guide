@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Posts\Schemas;
 
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
@@ -30,6 +31,15 @@ class PostForm
                     ->unique(ignoreRecord: true),
                 Textarea::make('excerpt')
                     ->default(null)
+                    ->columnSpanFull(),
+                FileUpload::make('cover')
+                    ->label('Cover photo (optional)')
+                    ->helperText('Landscape works best, at least 1600 px wide. JPG, PNG or WebP, up to 4 MB.')
+                    ->image()
+                    ->disk('public_root')
+                    ->directory('uploads/covers')
+                    ->maxSize(4096)
+                    ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])
                     ->columnSpanFull(),
                 Textarea::make('body')
                     ->required()

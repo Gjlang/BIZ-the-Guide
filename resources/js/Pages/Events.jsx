@@ -1,32 +1,31 @@
-import {useRef} from 'react';import {Head,router} from '@inertiajs/react';import {motion} from 'motion/react';
-import PageTitle from '../components/PageTitle';import useScrollReveal from '../components/useScrollReveal';import {Star} from '../components/icons';
-const Check=()=><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>;
+import {Head,router} from '@inertiajs/react';
+import {Button,Card,EmptyState,PageHeader,SampleTag,SectionHeader} from '../components/kit';
 export default function Events({events,partners}){
-  const ref=useRef(null);useScrollReveal(ref,[]);
-  const reg=e=>router.post(`/events/${e.id}/register`,{},{preserveScroll:true});
-  return(<div ref={ref}><Head title="Events & Partners"/>
-    <p className="label text-bur mb-3">Meet the community</p><PageTitle className="mb-10">Events and partners</PageTitle>
-    <section aria-label="Upcoming events" className="mb-14">
-      <h2 className="mb-5 border-b border-blk/10 pb-2 font-serif text-2xl">Upcoming events</h2>
-      {events.length>0?<ul className="grid gap-5 md:grid-cols-2">{events.map(e=>(<li key={e.id} className="card flex gap-5 text-blk" data-reveal>
-        <div className="flex h-20 w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-bur text-ivory" aria-hidden="true"><span className="font-serif text-3xl leading-none">{e.day}</span><span className="label mt-1 text-gold">{e.month}</span></div>
+  const toggle=e=>router.post(`/events/${e.id}/register`,{},{preserveScroll:true});
+  return(<><Head title="Events and partners"/>
+    <PageHeader title="Events and partners"/>
+    <section aria-labelledby="events-title" className="mb-12">
+      <SectionHeader id="events-title" title="Upcoming events"/>
+      {events.length>0?<ul className="grid gap-4 md:grid-cols-2">{events.map(e=>(<Card as="li" key={e.id} className="flex gap-4">
+        <div className="flex h-18 w-16 shrink-0 flex-col items-center justify-center rounded-lg bg-bur text-ivory" aria-hidden="true"><span className="text-28 font-semibold leading-none">{e.day}</span><span className="mt-1 text-13">{e.month}</span></div>
         <div className="flex min-w-0 flex-1 flex-col">
-          <p className="label text-bur mb-1">{[e.sample&&'Sample',e.date].filter(Boolean).join(' · ')}</p>
-          <h3 className="font-serif text-xl mb-1">{e.title}</h3>
-          {e.venue&&<p className="text-sm text-blk/70">{e.venue}</p>}
-          {e.summary&&<p className="text-sm text-blk/70 mt-1">{e.summary}</p>}
-          <motion.button whileTap={{scale:.94}} onClick={()=>reg(e)} aria-pressed={e.registered}
-            className={`mt-4 inline-flex min-h-11 items-center gap-2 self-start rounded-full px-5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold ${e.registered?'bg-gold text-blk':'bg-bur text-ivory hover:bg-bur/90'}`}>
-            {e.registered?<><Check/>Registered</>:'Register interest'}<span className="sr-only">: {e.title}</span></motion.button>
-          {e.registered&&<p className="mt-2 text-xs text-blk/60">Tap again to cancel.</p>}</div></li>))}</ul>
-      :<p className="rounded-2xl border border-dashed border-blk/20 p-6 text-sm text-blk/60">No upcoming events. Check back soon.</p>}</section>
-    <section aria-label="Partners">
-      <h2 className="mb-5 border-b border-blk/10 pb-2 font-serif text-2xl">Partners</h2>
-      {partners.length>0?<ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{partners.map(p=>(<li key={p.id} className="card flex flex-col text-blk" data-reveal>
-        <div className="mb-3 flex items-center gap-3">{p.logo?<img src={p.logo} alt="" className="h-12 w-12 rounded-xl object-contain bg-ivory"/>
-          :<span aria-hidden="true" className="grid h-12 w-12 place-items-center rounded-xl bg-blk text-gold"><Star size={20}/></span>}
-          <div><h3 className="font-serif text-xl leading-tight">{p.name}</h3>{p.sample&&<p className="label text-blk/60">Sample</p>}</div></div>
-        {p.description&&<p className="text-sm text-blk/70">{p.description}</p>}
-        {p.website&&<a href={p.website} target="_blank" rel="noopener noreferrer" className="mt-auto inline-flex min-h-11 items-center pt-2 text-sm text-bur underline underline-offset-4">Visit website<span className="sr-only"> of {p.name} (opens in a new tab)</span></a>}</li>))}</ul>
-      :<p className="rounded-2xl border border-dashed border-blk/20 p-6 text-sm text-blk/60">No partners listed yet.</p>}</section></div>);
+          <div className="flex items-start justify-between gap-2"><h3 className="text-17 font-semibold leading-snug">{e.title}</h3>{e.sample&&<SampleTag/>}</div>
+          <p className="mt-1 text-15 text-blk/75">{e.date}</p>
+          {e.venue&&<p className="text-15 text-blk/75">{e.venue}</p>}
+          {e.summary&&<p className="mt-2 text-15 text-blk/75">{e.summary}</p>}
+          <div className="mt-4 flex flex-wrap items-center gap-3">{e.registered
+            ?<><span className="inline-flex items-center gap-1.5 text-15 font-medium text-bur">✓ Registered</span>
+              <Button variant="ghost" onClick={()=>toggle(e)}>Cancel registration<span className="sr-only">: {e.title}</span></Button></>
+            :<Button onClick={()=>toggle(e)}>Register<span className="sr-only">: {e.title}</span></Button>}</div></div></Card>))}</ul>
+      :<EmptyState>No upcoming events. Check back soon.</EmptyState>}</section>
+    <section aria-labelledby="partners-title">
+      <SectionHeader id="partners-title" title="Partners"/>
+      {partners.length>0?<ul className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">{partners.map(p=>(<li key={p.id} className="flex min-h-14 min-w-0 items-center gap-3 border-b border-blk/10 py-2">
+        {p.logo&&<img src={p.logo} alt="" className="size-10 rounded-lg bg-white object-contain"/>}
+        <div className="min-w-0 flex-1">{p.website
+          ?<a href={p.website} target="_blank" rel="noopener noreferrer" className="text-15 font-medium hover:text-bur hover:underline">{p.name}<span className="sr-only"> (opens in a new tab)</span></a>
+          :<span className="text-15 font-medium">{p.name}</span>}
+          {p.description&&<p className="truncate text-13 text-blk/70">{p.description}</p>}</div>
+        {p.sample&&<SampleTag/>}</li>))}</ul>
+      :<EmptyState>No partners listed yet.</EmptyState>}</section></>);
 }

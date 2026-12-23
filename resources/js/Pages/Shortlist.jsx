@@ -1,17 +1,19 @@
-import {Head,Link} from '@inertiajs/react';import {motion} from 'motion/react';
-import PageTitle from '../components/PageTitle';import {CompanyCard,GrantCard} from '../components/cards';import {stagger,up} from '../components/motionBits';
-const Group=({title,count,children,empty,cta})=>(<section className="mb-12" aria-label={title}>
-  <div className="mb-5 flex items-baseline justify-between gap-3 border-b border-blk/10 pb-2"><h2 className="font-serif text-2xl">{title} <span className="text-base text-blk/60">({count})</span></h2>{cta}</div>
-  {count>0?<motion.div variants={stagger(.06,.2)} initial="hidden" animate="show" className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{children}</motion.div>
-    :<p className="rounded-2xl border border-dashed border-blk/20 p-6 text-sm text-blk/60">{empty}</p>}</section>);
-const More=({href,children})=><Link href={href} className="label inline-flex min-h-11 items-center text-bur hover:text-blk">{children}</Link>;
+import {Head} from '@inertiajs/react';
+import {Button,EmptyState,PageHeader,SectionHeader} from '../components/kit';import {CompanyCard,GrantCard} from '../components/cards';
 export default function Shortlist({companies,grants}){
+  const none=companies.length===0&&grants.length===0;
   return(<><Head title="My shortlist"/>
-    <p className="label text-bur mb-3">Saved for later</p><PageTitle className="mb-10">My shortlist</PageTitle>
-    <Group title="Companies" count={companies.length} cta={<More href="/directory">Browse directory</More>}
-      empty={<>No companies yet. Use Shortlist on any company in the <Link href="/directory" className="text-bur underline underline-offset-4">directory</Link>.</>}>
-      {companies.map(c=><motion.div key={c.id} variants={up}><CompanyCard c={c}/></motion.div>)}</Group>
-    <Group title="Saved grants" count={grants.length} cta={<More href="/grants">All grants</More>}
-      empty={<>No saved grants. Save one on any <Link href="/grants" className="text-bur underline underline-offset-4">grant page</Link> to get a reminder before it closes.</>}>
-      {grants.map(g=><motion.div key={g.id} variants={up}><GrantCard g={g}/></motion.div>)}</Group></>);
+    <PageHeader title="My shortlist" intro="Companies and grants you saved to come back to."/>
+    {none?<EmptyState title="Nothing saved yet" actions={<><Button href="/directory">Browse companies</Button><Button href="/grants" variant="secondary">See open grants</Button></>}>
+        Use Shortlist on a company, or Save on a grant, and it appears here. Saved grants also get a reminder email 7 days before they close.</EmptyState>
+    :<>
+      <section aria-labelledby="sl-companies" className="mb-12">
+        <SectionHeader id="sl-companies" title={`Companies (${companies.length})`} href="/directory" link="Browse directory"/>
+        {companies.length>0?<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{companies.map(c=><CompanyCard key={c.id} c={c}/>)}</div>
+          :<EmptyState actions={<Button href="/directory" variant="secondary">Browse companies</Button>}>No companies saved yet.</EmptyState>}</section>
+      <section aria-labelledby="sl-grants">
+        <SectionHeader id="sl-grants" title={`Saved grants (${grants.length})`} href="/grants" link="All grants"/>
+        {grants.length>0?<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{grants.map(g=><GrantCard key={g.id} g={g}/>)}</div>
+          :<EmptyState actions={<Button href="/grants" variant="secondary">See open grants</Button>}>No grants saved yet. Saved grants get a reminder email 7 days before they close.</EmptyState>}</section>
+    </>}</>);
 }
