@@ -29,7 +29,7 @@ html,body{margin:0;background:#100E0F;font-family:var(--font-sans);color:#F3E8D7
 
 /* Landing confluence hero: brand tokens scoped here so the rest of the site is untouched */
 .bizz-hero{
-  --color-background:#5B1729;          /* Royal Burgundy */
+  --color-background:#100E0F;          /* Obsidian Black: the gold streams shine brightest on black */
   --color-foreground:#F3E8D7;          /* Warm Ivory */
   --color-muted:rgba(212,175,106,.12);
   --color-muted-foreground:rgba(243,232,215,.78);
@@ -52,7 +52,7 @@ html:has(#explore){scroll-behavior:smooth}
 @media (min-width:768px){
   .map-cover{display:flex;align-items:flex-end;justify-content:flex-end}
   .map-cover #world-map{width:max(100%,100svh*120/56);flex:none}
-  .map-cover::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 45% 60% at 0% 100%,rgb(16 14 15/.9),transparent),linear-gradient(#100E0F 0%,transparent 12%,transparent 88%,#100E0F 100%)}
+  .map-cover::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 45% 60% at 0% 100%,rgb(91 23 41/.92),transparent),linear-gradient(#5B1729 0%,transparent 12%,transparent 88%,#5B1729 100%)}
 }
 
 /* Partner logo cloud: items rise and fade in one after another, then the row scrolls as a marquee.

@@ -49,7 +49,7 @@ Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 1200))]).t
                 flowSpeed={1}
                 groundPoints={phone ? 12 : 28}
                 depthBlur={phone ? 6 : 11}
-                glow={1}
+                glow={2}
                 cameraTravel={950}
                 showTags
             />,

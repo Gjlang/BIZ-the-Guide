@@ -47,7 +47,7 @@
     <main id="main">
     {{-- Confluence hero (React, landing.tsx). The copy below is the server-rendered fallback: it is what search engines,
          no-JS visitors and reduced-motion users see first, and React replaces it on mount. --}}
-    <div id="hero" class="relative min-h-svh bg-bur">
+    <div id="hero" class="relative min-h-svh bg-blk">
         <div id="hero-fallback" class="flex min-h-svh flex-col justify-between gap-10 px-6 pt-28 pb-12 sm:px-10 md:pt-32 lg:px-16 lg:pt-36">
             <div>
                 <p class="mb-5 font-mono text-xs font-semibold tracking-wide text-gold">Bizz The Guide · private business community</p>
@@ -65,7 +65,7 @@
 
     {{-- Global network: copy is server-rendered; landing.tsx loads the animated map (components/ui/world-map.tsx) when it nears the screen. --}}
     {{-- One screen tall. From md up the map fills the section edge to edge (like background-size: cover); text and buttons sit bottom-left, over the empty South Pacific. --}}
-    <section id="explore" class="relative flex min-h-svh flex-col justify-between overflow-hidden bg-blk py-10 md:h-svh md:justify-end md:gap-6 md:py-12" aria-labelledby="network-title">
+    <section id="explore" class="relative flex min-h-svh flex-col justify-between overflow-hidden bg-bur py-10 md:h-svh md:justify-end md:gap-6 md:py-12" aria-labelledby="network-title">
         <div class="map-cover pointer-events-none my-6 md:absolute md:inset-0 md:my-0">
             {{-- reserves the map's 120:56 shape so nothing shifts when it loads --}}
             <div id="world-map" class="aspect-[120/56]" role="img" aria-label="World map with routes from Kuala Lumpur to London, Dubai, Tokyo, Sydney, Johannesburg, New York and São Paulo"></div>
