@@ -1,9 +1,10 @@
 <?php
-use App\Http\Controllers\{CompanyController,DashboardController,DirectoryController,EventController,GrantController,LandingController,NetworkingController,NewsController,ShortlistController};
+use App\Http\Controllers\{CompanyController,DashboardController,DirectoryController,EventController,GrantController,LandingController,NetworkingController,NewsController,PartnerController,ShortlistController};
 use App\Http\Controllers\Auth\{AuthController,PasswordController,VerifyController};
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', LandingController::class)->name('landing');
+Route::get('/partners/{partner:slug}', [PartnerController::class, 'show'])->name('partners.show');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'login'])->name('login');

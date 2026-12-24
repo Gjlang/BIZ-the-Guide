@@ -91,3 +91,7 @@ html:has(#explore){scroll-behavior:smooth}
 /* Browser autofill keeps the field colours instead of turning pale blue */
 input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus{-webkit-text-fill-color:#100E0F;box-shadow:0 0 0 1000px #fff inset;caret-color:#100E0F}
 .auth-form input:-webkit-autofill,.auth-form input:-webkit-autofill:hover,.auth-form input:-webkit-autofill:focus{box-shadow:0 0 0 1000px #FBF7F0 inset}
+
+/* Partner page: the active section's label shows, then fades out (transform and opacity only) */
+@keyframes fadeOutLabel{0%,70%{opacity:1;transform:translate(0,-50%) scale(1)}100%{opacity:0;transform:translate(.5rem,-50%) scale(.95)}}
+.nav-label-out{animation:fadeOutLabel 2.2s cubic-bezier(0.22,1,0.36,1) forwards}

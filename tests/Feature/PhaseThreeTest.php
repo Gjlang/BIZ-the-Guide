@@ -62,17 +62,14 @@ class PhaseThreeTest extends TestCase
         @unlink($path);
     }
 
-    public function test_directory_lists_finished_profiles_with_search_and_filter(): void
+    public function test_directory_lists_finished_profiles(): void
     {
         $me = $this->member();
         $this->member(['name' => 'Alpha Foods', 'industry' => 'Food', 'about' => 'Fresh produce']);
         $this->member(['name' => 'Beta Tech', 'industry' => 'Tech', 'about' => 'Software 100% local']);
         $this->member(['name' => 'Draft Co']); // no About yet: hidden
 
-        $this->actingAs($me)->get('/directory')->assertInertia(fn (Assert $p) => $p->where('companies.total', 2));
-        $this->actingAs($me)->get('/directory?q=produce')->assertInertia(fn (Assert $p) => $p->where('companies.total', 1)->where('companies.data.0.name', 'Alpha Foods'));
-        $this->actingAs($me)->get('/directory?industry=Tech')->assertInertia(fn (Assert $p) => $p->where('companies.total', 1));
-        $this->actingAs($me)->get('/directory?q=software')->assertInertia(fn (Assert $p) => $p->where('companies.data.0.name', 'Beta Tech'));
+        $this->actingAs($me)->get('/directory')->assertInertia(fn (Assert $p) => $p->has('companies', 2)->where('companies.0.name', 'Alpha Foods'));
     }
 
     public function test_contact_details_are_only_sent_once_connected(): void

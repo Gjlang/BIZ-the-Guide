@@ -1,12 +1,24 @@
 <?php
 namespace Database\Seeders;
 
-use App\Models\{Company,Event,Grant,Partner,Post,Setting,User};
+use App\Models\{Event,Grant,Partner,Post,Setting,User};
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
+    // Bluedale Integrated partner page, from bluedale.com.my (Bluedale Group of Companies)
+    private const BLUEDALE_PAGE = [
+        'slug' => 'bluedale-integrated',
+        'tagline' => 'Total media solutions: media, advertising and digital marketing.',
+        'about' => 'Part of the Bluedale Group of Companies. We secure prime media placements through savvy negotiation, so clients save on budget and promote their products effectively.',
+        'website' => 'https://bluedale.com.my',
+        'address' => "No. 31-2, Block F2, Level 2, Jalan PJU 1/42a, Dataran Prima, 47301 Petaling Jaya, Selangor",
+        'phone' => '+603-7886 9219', 'mobile' => '+6012-220 0622', 'email' => 'enquiry@bluedale.com.my',
+        'hours' => '9.00am to 6.00pm, Monday to Friday',
+        'services' => '[{"title":"Media Consultation","description":"A total media solution across media, advertising and digital marketing.","items":[]},{"title":"Advertising Agency","description":"Grow your business by advertising through the right channels.","items":["TV","Newspaper","Digital advertorial","Radio"]},{"title":"Web and App Development","description":"Ask for a free website analysis, then upgrade your design and content for better SEO ranking.","items":[]},{"title":"Social Media Marketing","description":"Free social media consultation, with artwork editing and a monthly performance report.","items":["Facebook","Instagram","YouTube","LinkedIn"]},{"title":"YouTube Management","description":"Too busy to run your channel, or out of content ideas? We plan and manage it for you.","items":[]},{"title":"Google My Business Management","description":"An up-to-date business profile helps you rank in Google Search and be seen on Google Maps.","items":[]},{"title":"Copywriting","description":"Content is king. Make a strong first impression on social media and your website, and reach a wider audience.","items":[]},{"title":"Event Management","description":"Small and large events, planned and run end to end.","items":["Press releases","Exhibitions","Annual dinners","Workshops","Product launches","Fashion shows"]},{"title":"Also available","description":"TikTok management, outdoor billboards and advertising programmes.","items":[]}]',
+    ];
+
     public function run(): void
     {
         // CHANGE THIS PASSWORD right after the first login
@@ -14,39 +26,7 @@ class DatabaseSeeder extends Seeder
             'name' => 'Admin', 'password' => 'ChangeMe-12345', 'role' => 'admin', 'email_verified_at' => now(),
         ]);
 
-        $companies = [
-            ['Batik.co (Sample)', 'Heritage Craft', 'Jakarta', 'Indonesia', ['Export Retail', 'B2B Supply'], true],
-            ['Meridian Advisory (Sample)', 'Advisory', 'Singapore', 'Singapore', ['Consulting'], true],
-            ['Harbor Logistics (Sample)', 'Logistics', 'Kuala Lumpur', 'Malaysia', ['Freight', 'Warehousing'], false],
-            ['Greenleaf Foods (Sample)', 'Food & Beverage', 'Penang', 'Malaysia', ['Export', 'Organic'], false],
-            ['Atlas Digital (Sample)', 'Technology', 'Bangkok', 'Thailand', ['Software', 'Automation'], true],
-        ];
-        foreach ($companies as $i => [$name, $industry, $city, $country, $tags, $verified]) {
-            $user = User::firstOrCreate(['email' => 'sample'.($i + 1).'@example.com'], [
-                'name' => 'Sample Member '.($i + 1), 'password' => Str::random(24), 'role' => 'member', 'email_verified_at' => now(),
-            ]);
-            Company::updateOrCreate(['user_id' => $user->id], [
-                'name' => $name, 'slug' => Str::slug($name), 'industry' => $industry, 'city' => $city, 'country' => $country,
-                'tagline' => 'Sample profile for prototype navigation.',
-                'about' => 'Sample company description. Replace with real member content.',
-                'history' => 'Sample history: founded as a family business and grown across the region.',
-                'ideas' => 'Sample idea: joint showcases with partner companies.',
-                'activities' => 'Sample activities: trade missions and partner events.',
-                'tags' => $tags, 'is_verified' => $verified, 'is_sample' => true,
-            ]);
-        }
-
-        $posts = [
-            ['Trade & Export', 'Sample Article: Regional Heritage Brands Expand Cross-Border Distribution', 'Illustrative member story highlighting joint logistics and embassy trade showcase partnerships.'],
-            ['Policy Brief', 'Sample Article: Q1 Innovation Voucher Criteria Updated for SMEs', 'Summary of sample eligibility requirements for manufacturing and sustainability applicants.'],
-            ['Member Story', 'Sample Article: How a Family Workshop Found Its First Overseas Buyer', 'An example of the story format members can publish.'],
-        ];
-        foreach ($posts as $i => [$cat, $title, $excerpt]) {
-            Post::updateOrCreate(['slug' => Str::slug($title)], [
-                'category' => $cat, 'title' => $title, 'excerpt' => $excerpt, 'body' => $excerpt."\n\nThis is sample content for the prototype. Replace it from the admin panel.",
-                'status' => 'published', 'published_at' => now()->subDays($i + 1), 'is_sample' => true,
-            ]);
-        }
+        $this->call(NewsSeeder::class);
 
         $grants = [
             ['Export Market Readiness Grant', 'Trade', 40, 'Sample industry grant for trade missions and international certification.'],
@@ -68,12 +48,18 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        Partner::updateOrCreate(['name' => 'Sample Embassy Trade Desk'], ['description' => 'Sample partner: trade showcase support.', 'is_sample' => true]);
-        Partner::updateOrCreate(['name' => 'Sample Craft Association'], ['description' => 'Sample partner: heritage craft export programmes.', 'is_sample' => true]);
-        Partner::updateOrCreate(['name' => 'Sample Halal Export Council'], ['description' => 'Sample partner: certification and export guidance.', 'is_sample' => true]);
-        Partner::updateOrCreate(['name' => 'Sample SME Growth Fund'], ['description' => 'Sample partner: early-stage funding for members.', 'is_sample' => true]);
-        Partner::updateOrCreate(['name' => 'Sample ASEAN Logistics Hub'], ['description' => 'Sample partner: shipping and fulfilment across the region.', 'is_sample' => true]);
-        Partner::updateOrCreate(['name' => 'Sample Creative Trade Network'], ['description' => 'Sample partner: design and media services for exporters.', 'is_sample' => true]);
+        // Partners (real). Logos are in public/uploads/partners, as supplied.
+        $partners = [
+            ['Bluedale Integrated', 'bluedale-integrated.png', 'Specialize in securing prime media placements through savvy negotiations, ensuring budget savings and effective product promotion.'],
+            ['Bluedale Media', 'bluedale-media.png', "We offer expert global branding advice for clients' products, ensuring strategy alignment and a strong return on investment focus."],
+            ['Bluedale Publishing', 'bluedale-publishing.png', 'Offering publishing resources including press release writing, translations, and travel guides.'],
+            ['BD Ventures', 'bd-ventures.png', 'We oversee, schedule, and coordinate advertising, business, and social activities of all sizes.'],
+        ];
+        foreach ($partners as [$name, $logo, $description]) {
+            Partner::updateOrCreate(['name' => $name], ['logo' => 'uploads/partners/'.$logo, 'description' => $description, 'is_sample' => false]);
+        }
+        Partner::where('name', 'Bluedale Integrated')->update(self::BLUEDALE_PAGE);
+        $this->call(BluedaleCompaniesSeeder::class);
 
         foreach (['tagline' => 'Where Business Finds Its Way.', 'contact_email' => 'hello@example.com'] as $k => $v) {
             Setting::firstOrCreate(['key' => $k], ['value' => $v]);

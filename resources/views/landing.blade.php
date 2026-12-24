@@ -89,23 +89,23 @@
          The row is repeated so the marquee loops without a gap; copies after the first are hidden from screen readers. --}}
     @if ($partners->isNotEmpty())
     @php $row = collect(array_fill(0, (int) ceil(8 / $partners->count()), $partners))->flatten(1); @endphp
-    <section class="logo-cloud border-t border-gold/15 bg-blk py-14 md:py-20" aria-labelledby="partners-title">
+    <section class="logo-cloud bg-ivory py-14 md:py-20" aria-labelledby="partners-title">
         <div class="px-6 text-center">
-            <p class="label mb-3 text-gold">Our partners</p>
-            <h2 id="partners-title" class="font-serif text-[clamp(1.6rem,3vw,2.5rem)] leading-tight text-ivory">Backed by people who open doors.</h2>
+            <p class="label mb-3 text-bur">Our partners</p>
+            <h2 id="partners-title" class="font-serif text-[clamp(1.6rem,3vw,2.5rem)] leading-tight text-blk">Backed by people who open doors.</h2>
         </div>
         <div class="logo-marquee mt-10 overflow-hidden">
             <div class="logo-track flex w-max">
                 @foreach ([false, true] as $copy)
                 <ul class="flex shrink-0 items-center" @if ($copy) aria-hidden="true" @endif>
                     @foreach ($row as $p)
-                    <li class="logo-item px-8 md:px-12" style="--i: {{ $loop->index }}" @if (! $copy && $loop->index >= $partners->count()) aria-hidden="true" @endif>
-                        <span class="flex h-14 items-center gap-2 whitespace-nowrap text-ivory/70">
+                    <li class="logo-item px-4 md:px-6" style="--i: {{ $loop->index }}" @if (! $copy && $loop->index >= $partners->count()) aria-hidden="true" @endif>
+                        <span class="flex w-56 flex-col items-center gap-3 py-2 text-center text-blk md:w-64">
+                            {{-- Logos are dark navy, so this section is ivory rather than black. Every logo gets the same box; the name beside it is the text, so the image is decorative. --}}
                             @if ($p->logo)
-                                <img src="{{ asset($p->logo) }}" alt="{{ $copy || $loop->index >= $partners->count() ? '' : $p->name }}" class="h-10 w-auto max-w-40 object-contain opacity-80 grayscale" loading="lazy" decoding="async">
-                            @else
-                                <span class="font-serif text-xl md:text-2xl">{{ \Illuminate\Support\Str::after($p->name, 'Sample ') }}</span>
+                                <img src="{{ asset($p->logo) }}" alt="" class="h-20 w-24 shrink-0 object-contain" loading="lazy" decoding="async">
                             @endif
+                            <span class="font-serif text-xl md:text-2xl">{{ \Illuminate\Support\Str::after($p->name, 'Sample ') }}</span>
                             @if ($p->is_sample)<span class="rounded-full border border-gold/30 px-2 py-0.5 text-[0.65rem] uppercase tracking-wider text-gold/80">Sample</span>@endif
                         </span>
                     </li>
@@ -118,9 +118,5 @@
     @endif
     </main>
 
-    <footer class="flex flex-col gap-1 bg-blk px-6 py-5 text-xs text-ivory/60 sm:flex-row sm:justify-between md:px-12">
-        <span>&copy; {{ date('Y') }} Bizz The Guide. {{ $content['tagline'] }}</span>
-        <a href="mailto:{{ $content['contact'] }}" class="hover:text-gold">{{ $content['contact'] }}</a>
-    </footer>
 </body>
 </html>

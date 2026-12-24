@@ -3,7 +3,8 @@ import Logo from '../components/Logo';import {ease} from '../components/motionBi
 const NAV=[['Dashboard','/dashboard'],['Directory','/directory'],['Shortlist','/shortlist'],['Networking','/networking'],['News','/news'],['Grants','/grants'],['Events and partners','/events']];
 const MOBILE=[['Home','/dashboard',Home],['Directory','/directory',Grid],['Network','/networking',People],['Grants','/grants',Coin]];
 const EXTRA=[['News','/news'],['Events and partners','/events'],['My shortlist','/shortlist'],['My company','/my-company']];
-export default function AppLayout({children}){
+// full: page fills the screen itself (no padding, no footer), e.g. the directory showcase
+export default function AppLayout({children,full}){
   const {url,props}=usePage();const [toast,setToast]=useState('');const [curtain,setCurtain]=useState(false);const [more,setMore]=useState(false);const sheet=useRef(null);const moreBtn=useRef(null);
   const on=h=>url===h||url.startsWith(h+'/')||url.startsWith(h+'?');
   useEffect(()=>{ // burgundy wipe after signing in
@@ -15,7 +16,7 @@ export default function AppLayout({children}){
   const unread=props.auth.user?.unread;
   return(<div className="min-h-screen bg-ivory text-blk">
     <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-gold focus:px-4 focus:py-2 focus:text-blk">Skip to content</a>
-    <motion.header initial={{y:-70}} animate={{y:0}} transition={{duration:.5,ease}} className="bg-bur flex items-center justify-between gap-4 px-4 py-2 md:px-6">
+    <motion.header initial={{y:-70}} animate={{y:0}} transition={{duration:.5,ease}} className="bg-bur flex items-center justify-between gap-4 px-4 py-2 md:px-8 xl:px-12">
       <Link href="/dashboard" aria-label="Bizz The Guide, dashboard" className="rounded-lg focus-visible:outline-2 focus-visible:outline-gold"><Logo size={40}/></Link>
       <nav aria-label="Main" className="hidden lg:flex gap-1 text-15 text-ivory">{NAV.map(([n,h])=>(<Link key={h} href={h} aria-current={on(h)?'page':undefined} className={`relative flex min-h-11 items-center rounded-lg px-2.5 hover:text-gold focus-visible:outline-2 focus-visible:outline-gold ${on(h)?'text-gold':''}`}>{n}
         {on(h)&&<motion.span layoutId="underline" transition={{duration:.35,ease}} className="absolute bottom-1.5 inset-x-2.5 h-px bg-gold"/>}</Link>))}</nav>
@@ -24,9 +25,9 @@ export default function AppLayout({children}){
         <Link href="/my-company" aria-current={on('/my-company')?'page':undefined} className={`hidden lg:inline-flex min-h-11 items-center rounded-lg border px-4 hover:border-gold hover:text-gold focus-visible:outline-2 focus-visible:outline-gold ${on('/my-company')?'border-gold text-gold':'border-ivory/40 text-ivory'}`}>My company</Link>
         <button onClick={()=>router.post('/logout')} className="min-h-11 rounded-lg px-2 text-ivory hover:text-gold focus-visible:outline-2 focus-visible:outline-gold">Log out</button></div>
     </motion.header>
-    <main id="content" className="mx-auto max-w-6xl px-4 py-8 md:px-6 md:py-10">{children}</main>
-    <footer className="border-t border-blk/10 pb-20 lg:pb-0"><div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-x-6 gap-y-1 px-4 py-6 text-13 text-blk/70 md:px-6">
-      <span>© {new Date().getFullYear()} Bizz The Guide</span><span>A private business community</span></div></footer>
+    <main id="content" className={full?'pb-14 lg:pb-0':'px-4 py-8 md:px-8 md:py-10 xl:px-12'}>{children}</main>
+    {!full&&<footer className="border-t border-blk/10 pb-20 lg:pb-0"><div className="flex flex-wrap justify-between gap-x-6 gap-y-1 px-4 py-6 text-13 text-blk/70 md:px-8 xl:px-12">
+      <span>© {new Date().getFullYear()} Bizz The Guide</span><span>A private business community</span></div></footer>}
     <nav aria-label="Main" className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-bur text-ivory grid grid-cols-5 border-t border-gold/40" style={{paddingBottom:'env(safe-area-inset-bottom)'}}>
       {MOBILE.map(([n,h,Icon])=>(<Link key={h} href={h} aria-current={on(h)?'page':undefined} className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-13 ${on(h)?'text-gold':'text-ivory/85'}`}><Icon size={22}/>{n}</Link>))}
       <button ref={moreBtn} type="button" onClick={()=>setMore(!more)} aria-expanded={more} aria-controls="more-menu" className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-13 ${more||EXTRA.some(([,h])=>on(h))?'text-gold':'text-ivory/85'}`}><More size={22}/>More</button></nav>

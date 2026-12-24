@@ -16,6 +16,7 @@ export function Button({href,external,variant='primary',arrow,loading,disabled,t
   const cls=`group ${base} ${variants[variant]} ${className}`;
   const body=<>{loading&&<Spinner/>}{children}{arrow&&!loading&&<Arrow/>}</>;
   if(external)return <a href={href} target="_blank" rel="noopener noreferrer" className={cls} {...p}>{body}<span className="sr-only"> (opens in a new tab)</span></a>;
+  if(href&&/^(mailto|tel):/.test(href))return <a href={href} className={cls} {...p}>{body}</a>; // not an Inertia page visit
   if(href)return <Link href={href} className={cls} {...p}>{body}</Link>;
   return <button type={type} disabled={disabled||loading} aria-busy={loading||undefined} className={cls} {...p}>{body}</button>;
 }

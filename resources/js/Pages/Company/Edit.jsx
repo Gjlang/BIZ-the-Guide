@@ -10,7 +10,7 @@ export default function Edit({company,welcome}){
   useEffect(()=>{if(!data.logo)return;const u=URL.createObjectURL(data.logo);setPreview(u);return()=>URL.revokeObjectURL(u);},[data.logo]);
   const f=(k,label,extra={})=><Field label={label} value={data[k]} onChange={e=>setData(k,e.target.value)} error={errors[k]} {...extra}/>;
   const area=(k,label,extra)=>f(k,label,{as:'textarea',rows:4,...extra});
-  return(<div className="max-w-3xl"><Head title="My company"/>
+  return(<div className="mx-auto max-w-3xl"><Head title="My company"/>
     <PageHeader title={welcome?'Tell us about your company.':'My company'} intro={<>{welcome?'Members find you in the directory once you add an About section. You can skip this and finish later.':'Keep your profile current so other members can find you. Your website and contact email are shown only to members you are connected with.'}
       {c.slug&&!welcome&&<> <Link href={`/directory/${c.slug}`} className="text-bur underline underline-offset-4">View your profile</Link></>}</>}/>
     <motion.form variants={stagger(.08,.3)} initial="hidden" animate="show" onSubmit={e=>{e.preventDefault();post('/my-company',{forceFormData:true,preserveScroll:true});}} noValidate>

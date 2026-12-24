@@ -11,12 +11,9 @@ class DirectoryController extends Controller
     public function index(Request $request, CompanyService $companies)
     {
         $short = $request->user()->shortlist()->pluck('companies.id')->all();
+        // The directory is now just the logo showcase: every finished profile, A to Z
         return Inertia::render('Directory/Index', [
-            'companies' => $companies->directory($request->q, $request->industry, $request->country, $request->boolean('verified'), $request->sort)
-                ->paginate(12)->withQueryString()->through(fn ($c) => $c->card($short)),
-            'filters' => $request->only('q', 'industry', 'country', 'verified', 'sort'),
-            'industries' => Company::whereNotNull('about')->whereNotNull('industry')->distinct()->orderBy('industry')->pluck('industry'),
-            'countries' => Company::whereNotNull('about')->whereNotNull('country')->distinct()->orderBy('country')->pluck('country'),
+            'companies' => $companies->directory(null, null)->get()->map(fn ($c) => $c->card($short)),
         ]);
     }
 

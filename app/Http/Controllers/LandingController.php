@@ -11,6 +11,6 @@ class LandingController extends Controller
         return view('landing', ['content' => [
             'tagline' => Setting::get('tagline', 'Where Business Finds Its Way.'),
             'contact' => Setting::get('contact_email', 'hello@example.com'),
-        ], 'partners' => Partner::orderBy('name')->get(['name', 'logo', 'website', 'is_sample'])]);
+        ], 'partners' => Partner::orderBy('name')->get(['name', 'logo', 'is_sample'])]);
     }
 }

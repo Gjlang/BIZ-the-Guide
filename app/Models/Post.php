@@ -22,7 +22,7 @@ class Post extends Model
             'slug' => $this->slug, 'category' => $this->category, 'title' => $this->title,
             'excerpt' => $this->excerpt, 'date' => $this->published_at?->format('M Y'),
             'day' => $this->published_at?->format('j'), 'mon' => $this->published_at?->format('M'), 'full' => $this->published_at?->format('j M Y'),
-            'sample' => $this->is_sample, 'cover' => $this->cover ? asset($this->cover) : null,
+            'sample' => $this->is_sample, 'cover' => $this->cover ? (str_starts_with($this->cover, 'https://') ? $this->cover : asset($this->cover)) : null, // web photo or upload
             'read' => max(1, (int) ceil(str_word_count(strip_tags((string) $this->body)) / 200)), // minutes at ~200 words a minute
         ];
     }

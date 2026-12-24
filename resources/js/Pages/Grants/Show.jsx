@@ -1,7 +1,7 @@
 import {Head,Link} from '@inertiajs/react';
 import {Back} from '../../components/icons';import {Button,Card,SampleTag} from '../../components/kit';import {Deadline,SaveGrantButton} from '../../components/cards';
 export default function Show({grant:g}){
-  return(<div className="max-w-3xl"><Head title={g.title}/>
+  return(<div className="mx-auto max-w-3xl"><Head title={g.title}/>
     <Link href="/grants" className="mb-4 -ml-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-15 text-bur hover:underline"><Back size={18}/>All grants</Link>
     <p className="mb-2 flex flex-wrap items-center gap-2 text-15 text-blk/70">{g.industry&&<span>Industry: {g.industry}</span>}{g.sample&&<SampleTag/>}</p>
     <h1 className="mb-6 font-serif text-28 md:text-40">{g.title}</h1>

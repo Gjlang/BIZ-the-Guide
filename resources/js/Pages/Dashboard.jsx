@@ -1,12 +1,12 @@
-import {useState} from 'react';import {Head,Link,router,usePage} from '@inertiajs/react';
-import Tick from '../components/Tick';import {Button,Card,PageHeader,SectionHeader} from '../components/kit';
+import {useState} from 'react';import {Deferred,Head,Link,router,usePage} from '@inertiajs/react';
+import Tick from '../components/Tick';import {Headlines,HeadlinesLoading} from '../components/Headlines';import {Button,Card,PageHeader,SectionHeader} from '../components/kit';
 import {CompanyCard,CompanyName,Deadline,NewsCard,NewsPrimary,NewsThumb} from '../components/cards';
 // Small panel for the "needs action" row: title, one link, then a short list or a one-line empty message
 const Panel=({title,href,link,empty,children})=>(<Card className="flex flex-col">
   <div className="mb-3 flex items-baseline justify-between gap-3"><h3 className="text-17 font-semibold">{title}</h3>
     <Link href={href} className="inline-flex min-h-11 items-center text-15 font-medium text-bur underline-offset-4 hover:underline">{link}</Link></div>
   {empty?<p className="text-15 text-blk/70">{empty}</p>:children}</Card>);
-export default function Dashboard({company,requests,event,news,companies,grants}){
+export default function Dashboard({company,requests,event,news,companies,grants,headlines}){
   const {auth}=usePage().props;const [sel,setSel]=useState([]);
   const others=companies.filter(c=>c.id!==auth.user.company_id).map(c=>c.id);
   const first=auth.user.name?.split(' ')[0];
@@ -47,6 +47,12 @@ export default function Dashboard({company,requests,event,news,companies,grants}
       </div>
       {/* Then a row of date-thumbnail cards */}
       {news.length>3&&<div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{news.slice(3).map(p=><NewsThumb key={p.slug} p={p}/>)}</div>}</>}
+    </section>
+
+    <section aria-labelledby="headlines-title" className="mb-12">
+      <SectionHeader id="headlines-title" title="Business headlines"/>
+      <p className="-mt-2 mb-5 text-15 text-blk/70">The latest from Business Today, CNBC and CNN Business. Stories open on their site.</p>
+      <Deferred data="headlines" fallback={<HeadlinesLoading/>}><Headlines sources={headlines??[]}/></Deferred>
     </section>
 
     <section aria-labelledby="companies-title">
